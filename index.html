@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Tracking Bus Kampus</title>
+  <meta charset="utf-8" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+  <style>
+    #map {
+      height: 100vh;
+    }
+  </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js"></script>
+
+<script>
+  // 🔥 Konfigurasi Firebase (GANTI DENGAN PUNYA KAMU)
+  const firebaseConfig = {
+    apiKey: "API_KEY_KAMU",
+    authDomain: "PROJECT_ID.firebaseapp.com",
+    databaseURL: "https://PROJECT_ID-default-rtdb.firebaseio.com/",
+    projectId: "PROJECT_ID",
+    storageBucket: "PROJECT_ID.appspot.com",
+    messagingSenderId: "XXXX",
+    appId: "XXXX"
+  };
+
+  // Inisialisasi Firebase
+  const app = firebase.initializeApp(firebaseConfig);
+  const database = firebase.database();
+
+  // Buat peta
+  const map = L.map('map').setView([-6.98, 110.41], 13); // contoh Semarang
+
+  // Tile dari OpenStreetMap
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap'
+  }).addTo(map);
+
+  // Marker bus
+  let marker = L.marker([-6.98, 110.41]).addTo(map);
+
+  // Ambil data realtime dari Firebase
+  const busRef = database.ref('bus1');
+
+  busRef.on('value', (snapshot) => {
+    const data = snapshot.val();
+
+    if (data) {
+      const lat = data.lat;
+      const lng = data.lng;
+
+      // Update posisi marker
+      marker.setLatLng([lat, lng]);
+
+      // Pindahkan kamera ke posisi bus
+      map.setView([lat, lng]);
+    }
+  });
+</script>
+
+</body>
+</html>
